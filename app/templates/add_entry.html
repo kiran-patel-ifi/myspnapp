@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add SPN Entry</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('add_entry') }}">SPN Manager</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h2 class="mb-4">Add New SPN Entry</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div>
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category=='danger' else 'success' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="needs-validation" novalidate>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="spn_name" class="form-label">SPN Name</label>
+                    <input type="text" class="form-control" id="spn_name" name="spn_name" required />
+                    <div class="invalid-feedback">Please enter SPN name</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="project_name" class="form-label">Project Name</label>
+                    <input type="text" class="form-control" id="project_name" name="project_name" required />
+                    <div class="invalid-feedback">Please enter project name</div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="date_created" class="form-label">Date Created</label>
+                    <input type="date" class="form-control" id="date_created" name="date_created" required />
+                    <div class="invalid-feedback">Please select creation date</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="date_expiry" class="form-label">Date Expiry</label>
+                    <input type="date" class="form-control" id="date_expiry" name="date_expiry" required />
+                    <div class="invalid-feedback">Please select expiry date</div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="dl_email" class="form-label">DL Email</label>
+                    <input type="email" class="form-control" id="dl_email" name="dl_email" required />
+                    <div class="invalid-feedback">Please enter a valid DL email</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="owner_email" class="form-label">Owner Email</label>
+                    <input type="email" class="form-control" id="owner_email" name="owner_email" required />
+                    <div class="invalid-feedback">Please enter a valid owner email</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Add Entry</button>
+        </form>
+    </main>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Example Bootstrap form validation
+        (() => {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    </script>
+</body>
+</html>
