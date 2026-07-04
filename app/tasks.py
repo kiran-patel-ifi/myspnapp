@@ -1,34 +1,35 @@
-from datetime import datetime, timedelta, date
+from flask_mail import Message
+from . import mail
+from datetime import date
+from .models import SPNEntry
 from flask import current_app
-from . import db
-from .models import SPNEntry  # your model for entries
-from flask_mail import Message, Mail
-from . import scheduler
 
-def send_email(subject, recipients, body):
-    mail = Mail(current_app)
+def send_expiry_notification(spn_entry, days):
+    subject = f"SPN Expiry Alert: '{spn_entry.spn_name}' expires in {days} days"
+    body = f"""
+Hello,
+
+This is a reminder that the SPN '{spn_entry.spn_name}' for project '{spn_entry.project_name}' is expiring in {days} days on {spn_entry.date_expiry}.
+
+Please take the necessary action if required.
+
+Regards,
+SPN Management System
+"""
+    recipients = [spn_entry.owner_email, spn_entry.dl_email]
     msg = Message(subject=subject, recipients=recipients, body=body)
     mail.send(msg)
 
-@scheduler.task('cron', id='check_expiry', hour='8,17', minute=27)
-def check_expiry():
-    """
-    Runs every day twice: at 8:00 AM and 8:00 PM
-    Checks expiry dates and sends notification emails.
-    """
-    from datetime import date
-    with current_app.app_context():
-     today = date.today()
-     db_entries = SPNEntry.query.all()
 
-    for entry in db_entries:
-        days_to_expiry = (entry.date_expiry - today).days
+def check_expiry(app):
+    with app.app_context():
+        today = date.today()
+        notify_days = [7, 15, 30]  # Days before expiry to notify
 
-        # Send emails for: 30, 15, 7 days before expiry and after expiry (daily)
-        notify_days = [30, 15, 7]
-        if days_to_expiry in notify_days or days_to_expiry < 0:
-            subject = f"SPN Expiry Notification for {entry.spn_name}"
-            body = f"The SPN for project '{entry.project_name}' is expiring on {entry.date_expiry}."
-            recipients = [entry.dl_email, entry.owner_email]
-
-            send_email(subject, recipients, body)
+        entries = SPNEntry.query.all()
+        for entry in entries:
+            if entry.date_expiry is None:
+                continue
+            days_remaining = (entry.date_expiry - today).days
+            if days_remaining in notify_days:
+                send_expiry_notification(entry, days_remaining)
